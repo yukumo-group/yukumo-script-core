@@ -32,14 +32,6 @@ func NewTask(
 	}
 }
 
-// GetName gets task name
-func (task *Task) GetName() string {
-	task.lock.RLock()
-	defer task.lock.RUnlock()
-	result := task.TaskName
-	return result
-}
-
 // GetID gets the id for task
 func (task *Task) GetID() string {
 	task.lock.RLock()
@@ -51,4 +43,17 @@ func (task *Task) GetID() string {
 // GetTaskType gets the type for the sample task
 func (task *Task) GetTaskType() consts.TaskType {
 	return consts.Sample
+}
+
+// GetPreviewInfo gets info for previewing
+func (task *Task) GetPreviewInfo() *utils.TaskPreviewInfo {
+	task.lock.RLock()
+	defer task.lock.RUnlock()
+	result := &utils.TaskPreviewInfo{
+		CreateTime:  task.CreateTime,
+		TaskName:    task.TaskName,
+		TaskID:      task.ID,
+		PreviewInfo: "This is a sample",
+	}
+	return result
 }

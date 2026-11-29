@@ -1,2 +1,4 @@
+github.com/1Vewton/structdisplay v0.1.0 h1:g4Oo7V4H7LL7nQ+2l398cc+2wCq1q7mUYTe04wbIMNg=
+github.com/1Vewton/structdisplay v0.1.0/go.mod h1:u7vCQnGWKl1QZ0QIX1H2r/GfrCZlTFfg1GRGoUZKs/A=
 github.com/google/uuid v1.6.0 h1:NIvaJDMOsjHA8n1jAhLSgzrAzy1Hgr+hNrb57e+94F0=
 github.com/google/uuid v1.6.0/go.mod h1:TIyPZe4MgqvfeYDBFedMoGGpEw/LqOeaOT+nhxU+yHo=

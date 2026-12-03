@@ -4,8 +4,9 @@ import (
 	"sync"
 	"time"
 
+	"github.com/yukumo-group/yukumo-script-core/internal/ids"
 	"github.com/yukumo-group/yukumo-script-core/pkg/consts"
-	"github.com/yukumo-group/yukumo-script-core/pkg/task/utils"
+	"github.com/yukumo-group/yukumo-script-core/pkg/domain"
 )
 
 // Task defines the sample task
@@ -21,7 +22,7 @@ func NewTask(
 	taskName string,
 ) *Task {
 	createTime := time.Now()
-	id := utils.GenerateTaskID(
+	id := ids.GenerateTaskID(
 		createTime,
 		consts.Sample,
 	)
@@ -46,10 +47,10 @@ func (task *Task) GetTaskType() consts.TaskType {
 }
 
 // GetPreviewInfo gets info for previewing
-func (task *Task) GetPreviewInfo() *utils.TaskPreviewInfo {
+func (task *Task) GetPreviewInfo() *domain.TaskPreviewInfo {
 	task.lock.RLock()
 	defer task.lock.RUnlock()
-	result := &utils.TaskPreviewInfo{
+	result := &domain.TaskPreviewInfo{
 		CreateTime:  task.CreateTime,
 		TaskName:    task.TaskName,
 		TaskID:      task.ID,

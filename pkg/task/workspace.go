@@ -4,19 +4,19 @@ import (
 	"fmt"
 	"sync"
 
-	"github.com/yukumo-group/yukumo-script-core/pkg/task/utils"
+	"github.com/yukumo-group/yukumo-script-core/pkg/domain"
 )
 
 // Workspace defines the workspace for tasks
 type Workspace struct {
 	lock  sync.RWMutex
-	tasks map[string]BaseTask
+	tasks map[string]domain.Task
 }
 
 // NewWorkspace creates new workspace
 func NewWorkspace() *Workspace {
 	return &Workspace{
-		tasks: map[string]BaseTask{},
+		tasks: map[string]domain.Task{},
 	}
 }
 
@@ -30,7 +30,7 @@ func (workspace *Workspace) taskExists(
 
 // addTask adds new task
 func (workspace *Workspace) addTask(
-	task BaseTask,
+	task domain.Task,
 ) {
 	taskName := task.GetID()
 	workspace.tasks[taskName] = task
@@ -38,7 +38,7 @@ func (workspace *Workspace) addTask(
 
 // AddTask adds new task to the workspace
 func (workspace *Workspace) AddTask(
-	task BaseTask,
+	task domain.Task,
 ) error {
 	workspace.lock.Lock()
 	defer workspace.lock.Unlock()
@@ -70,7 +70,7 @@ func (workspace *Workspace) TaskExists(
 // GetPreviewInfoByTaskID gets the preview info for one single task by task id
 func (workspace *Workspace) GetPreviewInfoByTaskID(
 	taskID string,
-) (*utils.TaskPreviewInfo, error) {
+) (*domain.TaskPreviewInfo, error) {
 	workspace.lock.RLock()
 	defer workspace.lock.RUnlock()
 	taskExists := workspace.taskExists(
@@ -88,10 +88,10 @@ func (workspace *Workspace) GetPreviewInfoByTaskID(
 }
 
 // GetAllTaskPreviewInfos gets preview info for all tasks
-func (workspace *Workspace) GetAllTaskPreviewInfos() []*utils.TaskPreviewInfo {
+func (workspace *Workspace) GetAllTaskPreviewInfos() []*domain.TaskPreviewInfo {
 	workspace.lock.RLock()
 	defer workspace.lock.RUnlock()
-	result := []*utils.TaskPreviewInfo{}
+	result := []*domain.TaskPreviewInfo{}
 	for _, task := range workspace.tasks {
 		previewInfo := task.GetPreviewInfo()
 		result = append(result, previewInfo)

@@ -1,7 +1,9 @@
-package utils
+package domain
 
 import (
 	"time"
+
+	"github.com/yukumo-group/yukumo-script-core/pkg/consts"
 )
 
 // TaskPreviewInfo defines the preview info for task
@@ -20,4 +22,11 @@ func (info *TaskPreviewInfo) Equals(
 		info.TaskName == another.TaskName &&
 		info.TaskID == another.TaskID &&
 		info.PreviewInfo == another.PreviewInfo
+}
+
+// Task defines the interface for task
+type Task interface {
+	GetID() string
+	GetTaskType() consts.TaskType
+	GetPreviewInfo() *TaskPreviewInfo
 }

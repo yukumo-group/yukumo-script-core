@@ -7,14 +7,25 @@ import (
 
 // RawData defines the raw character
 type RawData struct {
-	DefaultSpeed *uint64       `yaml:"default_speed"`
+	DefaultSpeed *uint32       `yaml:"default_speed"`
 	RawTone      *tone.RawTone `yaml:"raw_tone"`
 }
 
 // Data defines the converted data
 type Data struct {
-	DefaultSpeed *uint64
+	DefaultSpeed *uint32
 	Tone         *tone.Data
+}
+
+// NewCharacter creates new character
+func NewCharacter(
+	defaultSpeed *uint32,
+	tone *tone.Data,
+) *Data {
+	return &Data{
+		DefaultSpeed: defaultSpeed,
+		Tone:         tone,
+	}
 }
 
 // RawCharacterFromYAML gets raw character config from yaml
@@ -42,4 +53,21 @@ func (raw *RawData) Convert() (*Data, error) {
 		DefaultSpeed: raw.DefaultSpeed,
 		Tone:         convertedTone,
 	}, nil
+}
+
+// Equals checks if two converted datas are the same
+func (data *Data) Equals(
+	another *Data,
+) bool {
+	condition1 := data.DefaultSpeed == another.DefaultSpeed
+	condition2 := true
+	if (data.Tone == nil && another != nil) || (data.Tone != nil && another == nil) {
+		condition2 = false
+	}
+	if data.Tone != nil && another.Tone != nil {
+		condition2 = data.Tone.Equals(
+			another.Tone,
+		)
+	}
+	return condition1 && condition2
 }

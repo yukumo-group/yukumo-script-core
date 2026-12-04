@@ -5,6 +5,7 @@ import (
 	"time"
 
 	"github.com/yukumo-group/yukumo-script-core/internal/ids"
+	"github.com/yukumo-group/yukumo-script-core/pkg/config"
 	"github.com/yukumo-group/yukumo-script-core/pkg/consts"
 	"github.com/yukumo-group/yukumo-script-core/pkg/domain"
 )
@@ -15,6 +16,7 @@ type Task struct {
 	ID         string
 	TaskName   string
 	CreateTime time.Time
+	config     *config.FrontMatter
 }
 
 // NewTask creates new sample task
@@ -57,4 +59,12 @@ func (task *Task) GetPreviewInfo() *domain.TaskPreviewInfo {
 		PreviewInfo: "This is a sample",
 	}
 	return result
+}
+
+// SetFrontMatter sets front matter for the task.
+// Front matter contains default speed, characters and other config data
+func (task *Task) SetFrontMatter(
+	frontMatter *config.FrontMatter,
+) {
+	task.config = frontMatter
 }

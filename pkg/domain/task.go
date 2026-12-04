@@ -3,6 +3,7 @@ package domain
 import (
 	"time"
 
+	"github.com/yukumo-group/yukumo-script-core/pkg/config"
 	"github.com/yukumo-group/yukumo-script-core/pkg/consts"
 )
 
@@ -29,4 +30,7 @@ type Task interface {
 	GetID() string
 	GetTaskType() consts.TaskType
 	GetPreviewInfo() *TaskPreviewInfo
+	SetFrontMatter(
+		frontMatter *config.FrontMatter,
+	)
 }

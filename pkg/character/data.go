@@ -60,7 +60,7 @@ func (data *Data) Equals(
 	another *Data,
 ) bool {
 	condition1 := data.DefaultSpeed == another.DefaultSpeed
-	var condition2 bool = true
+	var condition2 = true
 	if (data.Tone == nil && another != nil) || (data.Tone != nil && another == nil) {
 		condition2 = false
 	}

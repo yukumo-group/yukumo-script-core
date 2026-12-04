@@ -8,7 +8,7 @@ import (
 // RawData defines the raw character
 type RawData struct {
 	DefaultSpeed *uint32       `yaml:"default_speed"`
-	RawTone      *tone.RawTone `yaml:"raw_tone"`
+	RawTone      *tone.RawTone `yaml:"tone"`
 }
 
 // Data defines the converted data

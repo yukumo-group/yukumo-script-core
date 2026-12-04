@@ -5,6 +5,7 @@ import (
 	"sync"
 
 	"github.com/yukumo-group/yukumo-script-core/pkg/character"
+	"gopkg.in/yaml.v3"
 )
 
 // RawFrontMatter defines the basic configuration by raw
@@ -25,6 +26,21 @@ func NewFrontMatter() *FrontMatter {
 	return &FrontMatter{
 		Characters: map[string]*character.Data{},
 	}
+}
+
+// FromYAMLBinaryData creates front matter from binary data of yaml file
+func FromYAMLBinaryData(
+	binaryData []byte,
+) (*FrontMatter, error) {
+	result := NewFrontMatter()
+	err := yaml.Unmarshal(
+		binaryData,
+		&result,
+	)
+	if err != nil {
+		return nil, err
+	}
+	return result, nil
 }
 
 // Convert converts the raw front matter to converted

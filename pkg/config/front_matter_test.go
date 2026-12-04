@@ -1,6 +1,7 @@
 package config
 
 import (
+	"os"
 	"testing"
 
 	"github.com/yukumo-group/phontx/pkg/aqdata"
@@ -43,6 +44,35 @@ func TestFrontMatter(t *testing.T) {
 	if !charactersSame {
 		t.Fatal(
 			"expected two characters to be the same",
+		)
+	}
+}
+
+// TestLoadingFrontMatterFromYAML tests loading front matter from yaml
+func TestLoadingFrontMatterFromYAML(t *testing.T) {
+	t.Parallel()
+	const testDataPath string = "./testdata/testdata.yaml"
+	data, err := os.ReadFile(
+		testDataPath,
+	)
+	if err != nil {
+		t.Fatal(err)
+	}
+	loadedFrontMatter, err := FromYAMLBinaryData(
+		data,
+	)
+	if err != nil {
+		t.Fatal(err)
+	}
+	characterFetched, err := loadedFrontMatter.GetCharacter(
+		"remilia",
+	)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if characterFetched.DefaultSpeed == nil {
+		t.Fatal(
+			"expected the default speed for character does not change",
 		)
 	}
 }

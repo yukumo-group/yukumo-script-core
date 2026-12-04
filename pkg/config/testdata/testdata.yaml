@@ -1,0 +1,25 @@
+# set the task default speed
+task_default_speed: 100
+# define characters
+characters: 
+  # Remilia
+  remilia: 
+    default_speed: 100
+    tone:
+      aq1_preset:
+        preset_idx: 0
+        preset_name: f1
+      aq2_preset:
+        preset_idx: 0
+      aq10_preset:
+        preset_name: f1
+  sakuya:
+    default_speed: 100
+    tone:
+      aq1_preset:
+        preset_idx: 0
+        preset_name: f1
+      aq2_preset:
+        preset_idx: 0
+      aq10_preset:
+        preset_name: f1

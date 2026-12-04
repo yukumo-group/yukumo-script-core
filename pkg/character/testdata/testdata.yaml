@@ -1,5 +1,5 @@
 default_speed: 100
-raw_tone:
+tone:
   aq1_preset:
     preset_idx: 0
     preset_name: f1

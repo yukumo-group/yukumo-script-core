@@ -6,6 +6,7 @@ import (
 
 	"github.com/yukumo-group/phontx/pkg/aqdata"
 	"github.com/yukumo-group/phontx/pkg/tone"
+	"github.com/yukumo-group/yukumo-script-core/internal/testutils"
 	"github.com/yukumo-group/yukumo-script-core/pkg/character"
 )
 
@@ -23,6 +24,7 @@ func TestFrontMatter(t *testing.T) {
 	newCharacter := character.NewCharacter(
 		nil,
 		resultTone,
+		nil,
 	)
 	newFrontMatter := NewFrontMatter()
 	err := newFrontMatter.AddCharacter(
@@ -52,6 +54,15 @@ func TestFrontMatter(t *testing.T) {
 func TestLoadingFrontMatterFromYAML(t *testing.T) {
 	t.Parallel()
 	const testDataPath string = "./testdata/testdata.yaml"
+	// Prepare data
+	exampleRemiliaData := tone.NewData().SetAq1Preset(
+		aqdata.Aq1F1,
+	).SetAq2Preset(
+		aqdata.Aq2AqDefo1,
+	).SetAq10Preset(
+		aqdata.Aq10F1,
+	)
+	// load data
 	data, err := os.ReadFile(
 		testDataPath,
 	)
@@ -64,7 +75,12 @@ func TestLoadingFrontMatterFromYAML(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	characterFetched, err := loadedFrontMatter.GetCharacter(
+	convertedFrontMatter, err := loadedFrontMatter.Convert()
+	if err != nil {
+		t.Fatal(err)
+	}
+	// Checks character data
+	characterFetched, err := convertedFrontMatter.GetCharacter(
 		"remilia",
 	)
 	if err != nil {
@@ -73,6 +89,83 @@ func TestLoadingFrontMatterFromYAML(t *testing.T) {
 	if characterFetched.DefaultSpeed == nil {
 		t.Fatal(
 			"expected the default speed for character does not change",
+		)
+	}
+	if *characterFetched.DefaultSpeed != 100 {
+		t.Fatalf(
+			"expected the default speed to be %d, got %d",
+			100,
+			*characterFetched.DefaultSpeed,
+		)
+	}
+	toneFetched := characterFetched.GetTone()
+	isToneSameAsPreparedData := toneFetched.Equals(
+		exampleRemiliaData,
+	)
+	if !isToneSameAsPreparedData {
+		testutils.DisplayStruct(
+			"PreparedData:",
+			exampleRemiliaData,
+		)
+		t.Fatal(
+			"the fetched data is not the same as the prepared data",
+		)
+	}
+}
+
+// TestGettingToneWithOnlyCustomToneName tests the fetching of tone if only custom tone name is defined in certain character
+func TestGettingToneWithOnlyCustomToneName(t *testing.T) {
+	t.Parallel()
+	testTone := tone.NewData().SetAq1Preset(
+		aqdata.Aq1F1,
+	).SetAq2Preset(
+		aqdata.Aq2AqDefo1,
+	).SetAq10Preset(
+		aqdata.Aq10F1,
+	)
+	newFrontMatter := NewFrontMatter()
+	toneName := "test"
+	err := newFrontMatter.AddTone(
+		toneName,
+		testTone,
+	)
+	if err != nil {
+		t.Fatal(err)
+	}
+	err = newFrontMatter.AddTone(
+		toneName,
+		testTone,
+	)
+	if err == nil {
+		t.Fatal(
+			"expected to through an error if the tone name already exists",
+		)
+	}
+	testCharacter := character.NewCharacter(
+		nil,
+		nil,
+		&toneName,
+	)
+	testCharacterName := "remilia"
+	err = newFrontMatter.AddCharacter(
+		testCharacterName,
+		testCharacter,
+	)
+	if err != nil {
+		t.Fatal(err)
+	}
+	characterToneData, err := newFrontMatter.GetCharacterTone(
+		testCharacterName,
+	)
+	if err != nil {
+		t.Fatal(err)
+	}
+	isCharacterToneEqualsToTestTone := testTone.Equals(
+		characterToneData,
+	)
+	if !isCharacterToneEqualsToTestTone {
+		t.Fatal(
+			"the character tone is not the same as the test tone",
 		)
 	}
 }

@@ -7,24 +7,28 @@ import (
 
 // RawData defines the raw character
 type RawData struct {
-	DefaultSpeed *uint32       `yaml:"default_speed"`
-	RawTone      *tone.RawTone `yaml:"tone"`
+	DefaultSpeed   *uint32       `yaml:"default_speed"`
+	RawTone        *tone.RawTone `yaml:"tone"`
+	CustomToneName *string       `yaml:"custom_tone_name"`
 }
 
 // Data defines the converted data
 type Data struct {
-	DefaultSpeed *uint32
-	Tone         *tone.Data
+	DefaultSpeed   *uint32
+	Tone           *tone.Data
+	CustomToneName *string
 }
 
 // NewCharacter creates new character
 func NewCharacter(
 	defaultSpeed *uint32,
 	tone *tone.Data,
+	customToneName *string,
 ) *Data {
 	return &Data{
-		DefaultSpeed: defaultSpeed,
-		Tone:         tone,
+		DefaultSpeed:   defaultSpeed,
+		Tone:           tone,
+		CustomToneName: customToneName,
 	}
 }
 
@@ -61,13 +65,24 @@ func (data *Data) Equals(
 ) bool {
 	condition1 := data.DefaultSpeed == another.DefaultSpeed
 	var condition2 = true
-	if (data.Tone == nil && another != nil) || (data.Tone != nil && another == nil) {
+	toneForData := data.GetTone()
+	toneForAnother := another.GetTone()
+	if (toneForData == nil && toneForAnother != nil) ||
+		(toneForData != nil && toneForAnother == nil) {
 		condition2 = false
 	}
-	if data.Tone != nil && another.Tone != nil {
-		condition2 = data.Tone.Equals(
-			another.Tone,
+	if toneForData != nil && toneForAnother != nil {
+		condition2 = toneForData.Equals(
+			toneForAnother,
 		)
 	}
 	return condition1 && condition2
+}
+
+// GetTone gets the tone stored in the data
+func (data *Data) GetTone() *tone.Data {
+	if data.Tone != nil {
+		return data.Tone.Copy()
+	}
+	return nil
 }

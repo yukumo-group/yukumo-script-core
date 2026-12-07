@@ -45,13 +45,13 @@ func TestDataLoading(t *testing.T) {
 				)
 			}
 			isTonesSame := aqdata.IsPresetsEqual(
-				convertedData.Tone.Aq1Preset,
+				convertedData.GetTone().Aq1Preset,
 				&aqdata.Aq1F1,
 			)
 			if !isTonesSame {
 				t.Fatalf(
 					"expected %s, got %s",
-					convertedData.Tone.Aq1Preset.ToString(),
+					convertedData.GetTone().Aq1Preset.ToString(),
 					aqdata.Aq1F1.ToString(),
 				)
 			}

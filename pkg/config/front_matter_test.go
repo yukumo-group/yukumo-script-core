@@ -58,7 +58,7 @@ func TestLoadingFrontMatterFromYAML(t *testing.T) {
 	exampleRemiliaData := tone.NewData().SetAq1Preset(
 		aqdata.Aq1F1,
 	).SetAq2Preset(
-		aqdata.Aq2AqDefo1,
+		aqdata.Aq2AqYukkuri,
 	).SetAq10Preset(
 		aqdata.Aq10F1,
 	)
@@ -103,10 +103,22 @@ func TestLoadingFrontMatterFromYAML(t *testing.T) {
 		exampleRemiliaData,
 	)
 	if !isToneSameAsPreparedData {
-		testutils.DisplayStruct(
+		displayedExampleData, err := testutils.DisplayStruct(
 			"PreparedData:",
 			exampleRemiliaData,
 		)
+		if err != nil {
+			t.Fatal(err)
+		}
+		t.Error(displayedExampleData)
+		fetchedDataDisplayer, err := testutils.DisplayStruct(
+			"FetchedData:",
+			toneFetched,
+		)
+		if err != nil {
+			t.Fatal(err)
+		}
+		t.Error(fetchedDataDisplayer)
 		t.Fatal(
 			"the fetched data is not the same as the prepared data",
 		)

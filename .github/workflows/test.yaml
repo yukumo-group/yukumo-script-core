@@ -23,7 +23,7 @@ jobs:
       run: go mod download
 
     - name: Run tests 
-      run: go test -v ./... -tags=test
+      run: go test -v ./... -tags=test -coverpkg=./pkg/...,./internal/... -coverprofile=coverage.txt
     
     - name: Go Vet
       run: go vet ./...
@@ -38,3 +38,4 @@ jobs:
       with:
         token: ${{ secrets.CODECOV_TOKEN }}
         slug: yukumo-group/yukumo-script-core
+        files: coverage.txt

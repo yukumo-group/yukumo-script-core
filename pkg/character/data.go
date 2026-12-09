@@ -1,15 +1,18 @@
 package character
 
 import (
+	"maps"
+
 	"github.com/yukumo-group/phontx/pkg/tone"
 	"gopkg.in/yaml.v3"
 )
 
 // RawData defines the raw character
 type RawData struct {
-	DefaultSpeed   *uint32       `yaml:"default_speed"`
-	RawTone        *tone.RawTone `yaml:"tone"`
-	CustomToneName *string       `yaml:"custom_tone_name"`
+	DefaultSpeed   *uint32        `yaml:"default_speed"`
+	RawTone        *tone.RawTone  `yaml:"tone"`
+	CustomToneName *string        `yaml:"custom_tone_name"`
+	Metadata       map[string]any `yaml:"metadata"`
 }
 
 // Data defines the converted data
@@ -17,6 +20,7 @@ type Data struct {
 	DefaultSpeed   *uint32
 	Tone           *tone.Data
 	CustomToneName *string
+	Metadata       map[string]any
 }
 
 // NewCharacter creates new character
@@ -56,6 +60,7 @@ func (raw *RawData) Convert() (*Data, error) {
 	return &Data{
 		DefaultSpeed: raw.DefaultSpeed,
 		Tone:         convertedTone,
+		Metadata:     maps.Clone(raw.Metadata),
 	}, nil
 }
 
@@ -85,4 +90,57 @@ func (data *Data) GetTone() *tone.Data {
 		return data.Tone.Copy()
 	}
 	return nil
+}
+
+// Copy copies character
+func (data *Data) Copy() *Data {
+	result := &Data{
+		Tone: data.GetTone(),
+	}
+	if data.DefaultSpeed != nil {
+		copiedDefaultSpeed := *data.DefaultSpeed
+		result.DefaultSpeed = &copiedDefaultSpeed
+	}
+	if data.CustomToneName != nil {
+		copiedCustomToneName := *data.CustomToneName
+		result.CustomToneName = &copiedCustomToneName
+	}
+	if data.Metadata != nil {
+		copiedMetadata := maps.Clone(
+			data.Metadata,
+		)
+		result.Metadata = copiedMetadata
+	}
+	return result
+}
+
+// BindMetadata binds metadata to character
+func (data *Data) BindMetadata(
+	metadata map[string]any,
+) {
+	bindedMetadata := maps.Clone(
+		metadata,
+	)
+	data.Metadata = bindedMetadata
+}
+
+// SetMetadata sets metadata to character
+func (data *Data) SetMetadata(
+	key string,
+	value any,
+) {
+	if data.Metadata == nil {
+		data.Metadata = map[string]any{}
+	}
+	data.Metadata[key] = value
+}
+
+// GetMetadata gets metadata
+func (data *Data) GetMetadata() map[string]any {
+	if data.Metadata == nil {
+		data.Metadata = map[string]any{}
+	}
+	return maps.Clone(
+		data.Metadata,
+	)
 }

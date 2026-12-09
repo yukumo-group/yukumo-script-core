@@ -169,3 +169,8 @@ func TestGettingToneWithOnlyCustomToneName(t *testing.T) {
 		)
 	}
 }
+
+// TestGetTone tests getting tone from identifier
+func TestGetTone(t *testing.T) {
+	t.Parallel()
+}

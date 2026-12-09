@@ -74,7 +74,8 @@ func (frontMatter *FrontMatter) characterExists(
 func (frontMatter *FrontMatter) getCharacter(
 	characterName string,
 ) *character.Data {
-	return frontMatter.Characters[characterName]
+	result := frontMatter.Characters[characterName].Copy()
+	return result
 }
 
 // addCharacter adds character without locking
@@ -97,7 +98,7 @@ func (frontMatter *FrontMatter) toneExists(
 func (frontMatter *FrontMatter) getTone(
 	toneName string,
 ) *tone.Data {
-	selectedTone := frontMatter.PredefinedTones[toneName]
+	selectedTone := frontMatter.PredefinedTones[toneName].Copy()
 	return selectedTone
 }
 
@@ -108,6 +109,35 @@ func (frontMatter *FrontMatter) addTone(
 ) {
 	addData := toneData.Copy()
 	frontMatter.PredefinedTones[toneName] = addData
+}
+
+// getCharacterTone gets the tone of character without locking.
+// Returns data and whether it is found
+func (frontMatter *FrontMatter) getCharacterTone(
+	characterName string,
+) (*tone.Data, bool) {
+	characterData := frontMatter.getCharacter(
+		characterName,
+	)
+	if characterData == nil {
+		return nil, false
+	}
+	toneData := characterData.GetTone()
+	if toneData != nil {
+		return toneData, true
+	}
+	if characterData.CustomToneName != nil {
+		toneExists := frontMatter.toneExists(
+			*characterData.CustomToneName,
+		)
+		if toneExists {
+			toneData := frontMatter.getTone(
+				*characterData.CustomToneName,
+			)
+			return toneData, true
+		}
+	}
+	return nil, false
 }
 
 // GetCharacter gets the character
@@ -167,34 +197,16 @@ func (frontMatter *FrontMatter) GetCharacterTone(
 			characterName,
 		)
 	}
-	characterData := frontMatter.getCharacter(
+	toneData, characterToneExists := frontMatter.getCharacterTone(
 		characterName,
 	)
-	characterTone := characterData.GetTone()
-	toneName := characterData.CustomToneName
-	if characterTone != nil {
-		return characterTone, nil
-	}
-	if toneName != nil {
-		toneExists := frontMatter.toneExists(
-			*toneName,
+	if !characterToneExists {
+		return nil, fmt.Errorf(
+			"character %s does not have a valid tone",
+			characterName,
 		)
-		if !toneExists {
-			return nil, fmt.Errorf(
-				"predefined tone with name %s does not exist",
-				*toneName,
-			)
-		}
-		toneData := frontMatter.getTone(
-			*toneName,
-		)
-		result := toneData.Copy()
-		return result, nil
 	}
-	return nil, fmt.Errorf(
-		"the data for the character %s is invalid, both custom tone name and tone data is not defined",
-		characterName,
-	)
+	return toneData, nil
 }
 
 // AddTone adds new tone to the front matter
@@ -218,4 +230,63 @@ func (frontMatter *FrontMatter) AddTone(
 		toneData,
 	)
 	return nil
+}
+
+// GetSpeedByIdentifier gets the speed for generation by identifier(character name or tone name)
+func (frontMatter *FrontMatter) GetSpeedByIdentifier(
+	identifier string,
+) uint32 {
+	frontMatter.lock.RLock()
+	defer frontMatter.lock.RUnlock()
+	characterExists := frontMatter.characterExists(
+		identifier,
+	)
+	if characterExists {
+		characterFetched := frontMatter.getCharacter(
+			identifier,
+		)
+		if characterFetched.DefaultSpeed != nil {
+			return *characterFetched.DefaultSpeed
+		}
+	}
+	if frontMatter.TaskDefaultSpeed != nil {
+		return *frontMatter.TaskDefaultSpeed
+	}
+	return 100
+}
+
+// GetToneByIdentifier gets tone by character name or tone name
+func (frontMatter *FrontMatter) GetToneByIdentifier(
+	identifier string,
+) (*tone.Data, error) {
+	frontMatter.lock.RLock()
+	defer frontMatter.lock.RUnlock()
+	characterExists := frontMatter.characterExists(
+		identifier,
+	)
+	if characterExists {
+		toneData, toneValid := frontMatter.getCharacterTone(
+			identifier,
+		)
+		if !toneValid {
+			return nil, fmt.Errorf(
+				"identifier %s cannot get a valid tone",
+				identifier,
+			)
+		}
+		return toneData, nil
+	}
+	toneExists := frontMatter.toneExists(
+		identifier,
+	)
+	if toneExists {
+		toneData := frontMatter.getTone(
+			identifier,
+		)
+		return toneData, nil
+	}
+	return nil, fmt.Errorf(
+		"cannot find the available tone for identifier %s",
+		identifier,
+	)
 }

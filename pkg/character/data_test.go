@@ -5,6 +5,8 @@ import (
 	"testing"
 
 	"github.com/yukumo-group/phontx/pkg/aqdata"
+	"github.com/yukumo-group/phontx/pkg/tone"
+	"github.com/yukumo-group/yukumo-script-core/internal/testutils"
 )
 
 // TestDataLoading tests the binary data loading of character data
@@ -80,4 +82,31 @@ func TestDataLoading(t *testing.T) {
 			}
 		},
 	)
+}
+
+// TestMetadata tests functions related to metadata
+func TestMetadata(t *testing.T) {
+	t.Parallel()
+	characterTone := tone.NewData()
+	newCharacter := NewCharacter(
+		nil,
+		characterTone,
+		nil,
+	)
+	metaData := map[string]any{
+		"abc": 114514,
+	}
+	newCharacter.BindMetadata(
+		metaData,
+	)
+	metaDataFetchedAgain := newCharacter.GetMetadata()
+	isMetaDatasEqual := testutils.IsMapsEqual(
+		metaData,
+		metaDataFetchedAgain,
+	)
+	if !isMetaDatasEqual {
+		t.Fatal(
+			"the metadatas fetched and the original is not the same",
+		)
+	}
 }

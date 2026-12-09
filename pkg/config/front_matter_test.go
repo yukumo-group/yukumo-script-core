@@ -5,6 +5,7 @@ import (
 	"testing"
 
 	"github.com/yukumo-group/phontx/pkg/aqdata"
+	"github.com/yukumo-group/phontx/pkg/custom"
 	"github.com/yukumo-group/phontx/pkg/tone"
 	"github.com/yukumo-group/yukumo-script-core/internal/testutils"
 	"github.com/yukumo-group/yukumo-script-core/pkg/character"
@@ -182,7 +183,182 @@ func TestGettingToneWithOnlyCustomToneName(t *testing.T) {
 	}
 }
 
-// TestGetTone tests getting tone from identifier
-func TestGetTone(t *testing.T) {
+// TestGetToneAndSpeed tests getting tone and speed from identifier
+func TestGetToneAndSpeed(t *testing.T) {
 	t.Parallel()
+	// Prepare tones, front matter and characters
+	frontMatter := NewFrontMatter()
+	tone1 := tone.NewData().SetAq10Preset(
+		aqdata.Aq10F1,
+	)
+	tone2 := tone.NewData().SetAq10Preset(
+		aqdata.Aq10Custom,
+	).SetAq10CustomTone(
+		custom.NewAq10CustomTone().WithAccent(
+			114,
+		).WithBase(
+			custom.F1E,
+		),
+	)
+	character1 := character.NewCharacter(
+		nil,
+		tone1,
+		nil,
+	)
+	shallFailCharacter := character.NewCharacter(
+		nil,
+		nil,
+		nil,
+	)
+	characterName := "remilia"
+	shallFailCharacterName := "cirno"
+	toneName := "tone2"
+	characterFromToneName := "sakuya"
+	var characterFromToneDefaultSpeed uint32 = 120
+	characterFromTone := character.NewCharacter(
+		&characterFromToneDefaultSpeed,
+		nil,
+		&toneName,
+	)
+	// Adds tones and characters to front matter
+	err := frontMatter.AddCharacter(
+		characterName,
+		character1,
+	)
+	if err != nil {
+		t.Fatal(err)
+	}
+	err = frontMatter.AddTone(
+		toneName,
+		tone2,
+	)
+	if err != nil {
+		t.Fatal(err)
+	}
+	err = frontMatter.AddCharacter(
+		shallFailCharacterName,
+		shallFailCharacter,
+	)
+	if err != nil {
+		t.Fatal(err)
+	}
+	err = frontMatter.AddCharacter(
+		characterFromToneName,
+		characterFromTone,
+	)
+	if err != nil {
+		t.Fatal(err)
+	}
+	// Get tones
+	toneForCharacter, err := frontMatter.GetToneByIdentifier(
+		characterName,
+	)
+	if err != nil {
+		t.Fatal(err)
+	}
+	isToneEquals := toneForCharacter.Equals(
+		tone1,
+	)
+	if !isToneEquals {
+		t.Fatal(
+			"the tone fetched by character name does not have expected tone data",
+		)
+	}
+	toneForTone2, err := frontMatter.GetToneByIdentifier(
+		toneName,
+	)
+	if err != nil {
+		t.Fatal(err)
+	}
+	isToneEqualsByTone := toneForTone2.Equals(
+		tone2,
+	)
+	if !isToneEqualsByTone {
+		t.Fatal(
+			"the tone fetched by tone name does not have expected tone data",
+		)
+	}
+	_, err = frontMatter.GetToneByIdentifier(
+		shallFailCharacterName,
+	)
+	if err == nil {
+		t.Fatal(
+			"expected error to occur when getting character that do not have both tone and custom tone name",
+		)
+	}
+	toneFetchedFromCharacterWithTone, err := frontMatter.GetToneByIdentifier(
+		characterFromToneName,
+	)
+	if err != nil {
+		t.Fatal(err)
+	}
+	isToneSameForToneFetchedFromCharacter := toneFetchedFromCharacterWithTone.Equals(
+		tone2,
+	)
+	if !isToneSameForToneFetchedFromCharacter {
+		t.Fatal(
+			"failed to fetch the tone when the custom tone name is set for the character",
+		)
+	}
+	// Test speed
+	speedOfCharacterFromToneDefaultSpeed := frontMatter.GetSpeedByIdentifier(
+		characterFromToneName,
+	)
+	if speedOfCharacterFromToneDefaultSpeed != characterFromToneDefaultSpeed {
+		t.Fatalf(
+			"expected character with name %s has default speed %d, got %d",
+			characterFromToneName,
+			speedOfCharacterFromToneDefaultSpeed,
+			characterFromToneDefaultSpeed,
+		)
+	}
+	var emptySpeed uint32 = 100
+	speedForTone := frontMatter.GetSpeedByIdentifier(
+		toneName,
+	)
+	if speedForTone != emptySpeed {
+		t.Fatalf(
+			"expected tone with name %s has speed %d, got %d",
+			toneName,
+			emptySpeed,
+			speedForTone,
+		)
+	}
+	speedForCharacter1 := frontMatter.GetSpeedByIdentifier(
+		characterName,
+	)
+	if speedForCharacter1 != emptySpeed {
+		t.Fatalf(
+			"expected character with name %s has speed %d, got %d",
+			characterName,
+			emptySpeed,
+			speedForCharacter1,
+		)
+	}
+	frontMatter.WithDefaultSpeed(
+		150,
+	)
+	emptySpeed = 150
+	speedForTone = frontMatter.GetSpeedByIdentifier(
+		toneName,
+	)
+	if speedForTone != emptySpeed {
+		t.Fatalf(
+			"expected tone with name %s has speed %d, got %d",
+			toneName,
+			emptySpeed,
+			speedForTone,
+		)
+	}
+	speedForCharacter1 = frontMatter.GetSpeedByIdentifier(
+		characterName,
+	)
+	if speedForCharacter1 != emptySpeed {
+		t.Fatalf(
+			"expected character with name %s has speed %d, got %d",
+			characterName,
+			emptySpeed,
+			speedForCharacter1,
+		)
+	}
 }

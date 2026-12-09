@@ -14,6 +14,7 @@ type RawFrontMatter struct {
 	TaskDefaultSpeed *uint32                       `yaml:"task_default_speed"`
 	PredefinedTones  map[string]*tone.RawTone      `yaml:"predefined_tones"`
 	RawCharacters    map[string]*character.RawData `yaml:"characters"`
+	Metadata         map[string]any                `yaml:"metadata"`
 }
 
 // FrontMatter defines the front matter after converted
@@ -22,6 +23,7 @@ type FrontMatter struct {
 	TaskDefaultSpeed *uint32
 	PredefinedTones  map[string]*tone.Data
 	Characters       map[string]*character.Data
+	MetaData         map[string]any
 }
 
 // NewFrontMatter creates new front matter
@@ -29,6 +31,7 @@ func NewFrontMatter() *FrontMatter {
 	return &FrontMatter{
 		Characters:      map[string]*character.Data{},
 		PredefinedTones: map[string]*tone.Data{},
+		MetaData:        map[string]any{},
 	}
 }
 
@@ -138,6 +141,14 @@ func (frontMatter *FrontMatter) getCharacterTone(
 		}
 	}
 	return nil, false
+}
+
+// WithDefaultSpeed sets defualt speed
+func (frontMatter *FrontMatter) WithDefaultSpeed(
+	defaultSpeedForFrontMatter uint32,
+) *FrontMatter {
+	frontMatter.TaskDefaultSpeed = &defaultSpeedForFrontMatter
+	return frontMatter
 }
 
 // GetCharacter gets the character

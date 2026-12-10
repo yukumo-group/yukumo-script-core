@@ -50,7 +50,7 @@ func TestFrontMatter(t *testing.T) {
 		)
 	}
 	_, err = newFrontMatter.GetCharacter(
-		"114514",
+		"1145141919810",
 	)
 	if err == nil {
 		t.Fatal(

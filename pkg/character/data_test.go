@@ -110,3 +110,43 @@ func TestMetadata(t *testing.T) {
 		)
 	}
 }
+
+// TestDataLoadingWithMetadata tests data loading with metadata
+func TestDataLoadingWithMetadata(t *testing.T) {
+	t.Parallel()
+	expectedMetadata := map[string]any{
+		"profile_image": "./711.jpg",
+	}
+	const testDataPath string = "./testdata/testdata3.yaml"
+	byteData, err := os.ReadFile(
+		testDataPath,
+	)
+	if err != nil {
+		t.Fatal(err)
+	}
+	dataFetched, err := RawCharacterFromYAML(
+		byteData,
+	)
+	if err != nil {
+		t.Fatal(err)
+	}
+	convertedData, err := dataFetched.Convert()
+	if err != nil {
+		t.Fatal(err)
+	}
+	metadataFetched := convertedData.SafeGetMetadata()
+	if metadataFetched == nil {
+		t.Fatal(
+			"the metadata fetched is nil",
+		)
+	}
+	isMetadatasEqual := testutils.IsMapsEqual(
+		metadataFetched,
+		expectedMetadata,
+	)
+	if !isMetadatasEqual {
+		t.Fatal(
+			"the datas are not equal before and after fetching",
+		)
+	}
+}

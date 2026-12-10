@@ -49,6 +49,14 @@ func TestFrontMatter(t *testing.T) {
 			"expected two characters to be the same",
 		)
 	}
+	_, err = newFrontMatter.GetCharacter(
+		"114514",
+	)
+	if err == nil {
+		t.Fatal(
+			"expected to throw an error if there is no such character in front matter",
+		)
+	}
 }
 
 // TestLoadingFrontMatterFromYAML tests loading front matter from yaml
@@ -359,6 +367,25 @@ func TestGetToneAndSpeed(t *testing.T) {
 			characterName,
 			emptySpeed,
 			speedForCharacter1,
+		)
+	}
+	// Test the circumstance that there is no such character name or tone name
+	_, err = frontMatter.GetToneByIdentifier(
+		"114514",
+	)
+	if err == nil {
+		t.Fatal(
+			"expected to throw an error if there is no such character",
+		)
+	}
+	speedForInvalidIdentifier := frontMatter.GetSpeedByIdentifier(
+		"114514",
+	)
+	if speedForInvalidIdentifier != emptySpeed {
+		t.Fatalf(
+			"for invalid identifier, expected %d, got %d",
+			emptySpeed,
+			speedForInvalidIdentifier,
 		)
 	}
 }

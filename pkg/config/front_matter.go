@@ -6,6 +6,7 @@ import (
 
 	"github.com/yukumo-group/phontx/pkg/tone"
 	"github.com/yukumo-group/yukumo-script-core/pkg/character"
+	"github.com/yukumo-group/yukumo-script-core/pkg/metadata"
 	"gopkg.in/yaml.v3"
 )
 
@@ -19,20 +20,23 @@ type RawFrontMatter struct {
 
 // FrontMatter defines the front matter after converted
 type FrontMatter struct {
+	metadata.StructWithMetadata
 	lock             sync.RWMutex
 	TaskDefaultSpeed *uint32
 	PredefinedTones  map[string]*tone.Data
 	Characters       map[string]*character.Data
-	MetaData         map[string]any
 }
 
 // NewFrontMatter creates new front matter
 func NewFrontMatter() *FrontMatter {
-	return &FrontMatter{
+	result := &FrontMatter{
 		Characters:      map[string]*character.Data{},
 		PredefinedTones: map[string]*tone.Data{},
-		MetaData:        map[string]any{},
 	}
+	result.BindMetadata(
+		map[string]any{},
+	)
+	return result
 }
 
 // FromYAMLBinaryData creates front matter from binary data of yaml file

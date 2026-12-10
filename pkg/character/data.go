@@ -4,6 +4,7 @@ import (
 	"maps"
 
 	"github.com/yukumo-group/phontx/pkg/tone"
+	"github.com/yukumo-group/yukumo-script-core/pkg/metadata"
 	"gopkg.in/yaml.v3"
 )
 
@@ -17,10 +18,10 @@ type RawData struct {
 
 // Data defines the converted data
 type Data struct {
+	metadata.StructWithMetadata
 	DefaultSpeed   *uint32
 	Tone           *tone.Data
 	CustomToneName *string
-	Metadata       map[string]any
 }
 
 // NewCharacter creates new character
@@ -29,11 +30,15 @@ func NewCharacter(
 	tone *tone.Data,
 	customToneName *string,
 ) *Data {
-	return &Data{
+	result := &Data{
 		DefaultSpeed:   defaultSpeed,
 		Tone:           tone,
 		CustomToneName: customToneName,
 	}
+	result.BindMetadata(
+		map[string]any{},
+	)
+	return result
 }
 
 // RawCharacterFromYAML gets raw character config from yaml
@@ -57,11 +62,15 @@ func (raw *RawData) Convert() (*Data, error) {
 	if err != nil {
 		return nil, err
 	}
-	return &Data{
+	result := &Data{
 		DefaultSpeed: raw.DefaultSpeed,
 		Tone:         convertedTone,
 		Metadata:     maps.Clone(raw.Metadata),
-	}, nil
+	}
+	result.BindMetadata(
+		raw.Metadata,
+	)
+	return result, nil
 }
 
 // Equals checks if two converted datas are the same
@@ -112,35 +121,4 @@ func (data *Data) Copy() *Data {
 		result.Metadata = copiedMetadata
 	}
 	return result
-}
-
-// BindMetadata binds metadata to character
-func (data *Data) BindMetadata(
-	metadata map[string]any,
-) {
-	bindedMetadata := maps.Clone(
-		metadata,
-	)
-	data.Metadata = bindedMetadata
-}
-
-// SetMetadata sets metadata to character
-func (data *Data) SetMetadata(
-	key string,
-	value any,
-) {
-	if data.Metadata == nil {
-		data.Metadata = map[string]any{}
-	}
-	data.Metadata[key] = value
-}
-
-// GetMetadata gets metadata
-func (data *Data) GetMetadata() map[string]any {
-	if data.Metadata == nil {
-		data.Metadata = map[string]any{}
-	}
-	return maps.Clone(
-		data.Metadata,
-	)
 }

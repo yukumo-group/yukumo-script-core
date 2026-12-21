@@ -46,82 +46,131 @@ func TestJapaneseAndEnglishConvertion(t *testing.T) {
 	}
 }
 
-// TestChineseConvertion tests convertion for chinese
+// TestConvertionUsesChinese tests convertion that uses Chinese
 func TestChineseConvertion(t *testing.T) {
 	t.Parallel()
 	err := InitializeChineseConverter()
 	if err != nil {
 		t.Fatal(err)
 	}
-	const testdata1 string = "你好"
-	const expecteddata1 string = "ニーハオ"
-	converter := NewConverter(
-		false,
+	t.Run(
+		" TestChineseConvertion",
+		func(*testing.T) {
+			const testdata1 string = "你好"
+			const expecteddata1 string = "ニーハオ"
+			converter := NewConverter(
+				false,
+			)
+			convertedData, err := converter.Convert(
+				consts.Chinese,
+				testdata1,
+			)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if convertedData != expecteddata1 {
+				t.Fatalf(
+					"expected %s, got %s",
+					expecteddata1,
+					convertedData,
+				)
+			}
+			const testdata2 string = "你好，你好！！！！"
+			const expecteddata2 string = "ニーハオニーハオ"
+			convertedData2, err := converter.Convert(
+				consts.Chinese,
+				testdata2,
+			)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if convertedData2 != expecteddata2 {
+				t.Fatalf(
+					"expected %s, got %s",
+					expecteddata2,
+					convertedData2,
+				)
+			}
+		},
 	)
-	convertedData, err := converter.Convert(
-		consts.Chinese,
-		testdata1,
+	t.Run(
+		"TestNumbersConvertion",
+		func(*testing.T) {
+			converter := NewConverter(
+				false,
+			)
+			// Chinese
+			const testdata1Numbers string = "114514"
+			const testdata1Text string = "一一四五一四"
+			convertedData1, err := converter.Convert(
+				consts.Chinese,
+				testdata1Numbers,
+			)
+			if err != nil {
+				t.Fatal(err)
+			}
+			convertedData2, err := converter.Convert(
+				consts.Chinese,
+				testdata1Text,
+			)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if convertedData1 != convertedData2 {
+				t.Fatalf(
+					"expected %s, got %s",
+					convertedData1,
+					convertedData2,
+				)
+			}
+			// English
+			const testdata2Numbers string = "114514"
+			const testdata2Text string = "one one four five one four"
+			convertedData3, err := converter.Convert(
+				consts.English,
+				testdata2Numbers,
+			)
+			if err != nil {
+				t.Fatal(err)
+			}
+			convertedData4, err := converter.Convert(
+				consts.English,
+				testdata2Text,
+			)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if convertedData3 != convertedData4 {
+				t.Fatalf(
+					"expected %s, got %s",
+					convertedData3,
+					convertedData4,
+				)
+			}
+			// Japanese
+			const testdata3Numbers string = "114514"
+			const testdata3Text string = "いち いち よ ご いち よ"
+			convertedData5, err := converter.Convert(
+				consts.Japanese,
+				testdata3Numbers,
+			)
+			if err != nil {
+				t.Fatal(err)
+			}
+			convertedData6, err := converter.Convert(
+				consts.Japanese,
+				testdata3Text,
+			)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if convertedData5 != convertedData6 {
+				t.Fatalf(
+					"expected %s, got %s",
+					convertedData5,
+					convertedData6,
+				)
+			}
+		},
 	)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if convertedData != expecteddata1 {
-		t.Fatalf(
-			"expected %s, got %s",
-			expecteddata1,
-			convertedData,
-		)
-	}
-	const testdata2 string = "你好，你好！！！！"
-	const expecteddata2 string = "ニーハオニーハオ"
-	convertedData2, err := converter.Convert(
-		consts.Chinese,
-		testdata2,
-	)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if convertedData2 != expecteddata2 {
-		t.Fatalf(
-			"expected %s, got %s",
-			expecteddata2,
-			convertedData2,
-		)
-	}
-}
-
-// TestNumbersConvertion tests the convertion for numbers
-func TestNumbersConvertion(t *testing.T) {
-	t.Parallel()
-	err := InitializeChineseConverter()
-	if err != nil {
-		t.Fatal(err)
-	}
-	converter := NewConverter(
-		false,
-	)
-	// Chinese
-	const testdata1Numbers string = "114514"
-	const testdata1Text string = "一一四五一四"
-	convertedData1, err := converter.Convert(
-		consts.Chinese,
-		testdata1Numbers,
-	)
-	if err != nil {
-		t.Fatal(err)
-	}
-	convertedData2, err := converter.Convert(
-		consts.Chinese,
-		testdata1Text,
-	)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if convertedData1 != convertedData2 {
-		t.Fatalf(
-			"expected %s, got %s",
-			convertedData1,
-			convertedData2,
-		)
-	}
 }

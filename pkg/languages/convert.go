@@ -6,6 +6,7 @@ import (
 	kanatrans "github.com/Luigi-Pizzolito/English2KanaTransliteration"
 	"github.com/yukumo-group/Chinese2KanaConverter/pkg/converter"
 	"github.com/yukumo-group/yukumo-script-core/pkg/consts"
+	"github.com/yukumo-group/yukumo-script-core/pkg/languages/numbers"
 )
 
 // FromAllToKana converts normal japanese or english words to kana
@@ -49,10 +50,17 @@ func (converter *Converter) Convert(
 	languageType consts.Language,
 	text string,
 ) (string, error) {
+	textCleaned, err := numbers.ConvertNumbersByLang(
+		text,
+		languageType,
+	)
+	if err != nil {
+		return "", err
+	}
 	switch languageType {
 	case consts.Chinese:
 		result, err := FromChineseToKana(
-			text,
+			textCleaned,
 			converter.UseChineseHeteronym,
 		)
 		if err != nil {
@@ -63,7 +71,7 @@ func (converter *Converter) Convert(
 		)
 	case consts.Japanese:
 		result, err := FromAllToKana(
-			text,
+			textCleaned,
 		)
 		if err != nil {
 			return "", err
@@ -73,7 +81,7 @@ func (converter *Converter) Convert(
 		)
 	case consts.English:
 		result, err := FromAllToKana(
-			text,
+			textCleaned,
 		)
 		if err != nil {
 			return "", err

@@ -51,6 +51,11 @@ func ConvertNumbersByLang(
 			originalText,
 			englishNumbersMap,
 		)
+	case consts.Japanese:
+		return ReplaceNumbers(
+			originalText,
+			japaneseNumbersMap,
+		)
 	default:
 		return "", fmt.Errorf(
 			"language with index %d is not supported",

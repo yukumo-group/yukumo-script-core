@@ -14,7 +14,7 @@ var chineseNumbersMap map[int]string = map[int]string{
 	9: "9",
 }
 
-// englishNumbersMap defines the map of number to chinese
+// englishNumbersMap defines the map of number to english
 var englishNumbersMap map[int]string = map[int]string{
 	0: "zero",
 	1: "one",
@@ -26,4 +26,18 @@ var englishNumbersMap map[int]string = map[int]string{
 	7: "seven",
 	8: "eight",
 	9: "nine",
+}
+
+// japaneseNumbersMap defines the map of number to japanese
+var japaneseNumbersMap map[int]string = map[int]string{
+	0: "れい",
+	1: "いち",
+	2: "に",
+	3: "さん",
+	4: "よ",
+	5: "ご",
+	6: "ろく",
+	7: "しち",
+	8: "はち",
+	9: "きゅう",
 }

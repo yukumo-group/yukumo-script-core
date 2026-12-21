@@ -4,6 +4,8 @@ import (
 	"fmt"
 	"strconv"
 	"strings"
+
+	"github.com/yukumo-group/yukumo-script-core/pkg/consts"
 )
 
 // ReplaceNumbers defines the number to replace
@@ -24,12 +26,35 @@ func ReplaceNumbers(
 			i,
 		)
 		numberRep += " "
-		result = strings.Replace(
+		result = strings.ReplaceAll(
 			result,
 			numberString,
 			numberRep,
-			-1,
 		)
 	}
 	return result, nil
+}
+
+// ConvertNumbersByLang converts numbers by providing pre-defined language
+func ConvertNumbersByLang(
+	originalText string,
+	lang consts.Language,
+) (string, error) {
+	switch lang {
+	case consts.Chinese:
+		return ReplaceNumbers(
+			originalText,
+			chineseNumbersMap,
+		)
+	case consts.English:
+		return ReplaceNumbers(
+			originalText,
+			englishNumbersMap,
+		)
+	default:
+		return "", fmt.Errorf(
+			"language with index %d is not supported",
+			lang,
+		)
+	}
 }

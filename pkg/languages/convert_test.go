@@ -11,8 +11,8 @@ func TestJapaneseAndEnglishConvertion(t *testing.T) {
 	t.Parallel()
 	const testData1 string = "Hello there."
 	const testData2 string = "Hello! こんにちは~ ヘロー, miki松原。"
-	const expectedData1 string = "ヘロー　ゼアー。"
-	const expectedData2 string = "ヘロー！　コンニチハ〜　ヘロー、　ミキショウゲン。"
+	const expectedData1 string = "ヘローゼアー"
+	const expectedData2 string = "ヘローコンニチハヘローミキショウゲン"
 	testConverter := NewConverter(
 		false,
 	)

@@ -1,6 +1,7 @@
 package sample
 
 import (
+	"context"
 	"sync"
 	"time"
 
@@ -67,4 +68,12 @@ func (task *Task) SetFrontMatter(
 	frontMatter *config.FrontMatter,
 ) {
 	task.config = frontMatter
+}
+
+// Generate generates the audio
+func (task *Task) Generate(
+	ctx context.Context,
+	param *domain.SynthParam,
+) ([]byte, error) {
+	return nil, nil
 }

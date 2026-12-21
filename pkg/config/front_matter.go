@@ -6,7 +6,7 @@ import (
 
 	"github.com/yukumo-group/phontx/pkg/tone"
 	"github.com/yukumo-group/yukumo-script-core/pkg/character"
-	"github.com/yukumo-group/yukumo-script-core/pkg/metadata"
+	"github.com/yukumo-group/yukumo-script-core/pkg/domain"
 	"gopkg.in/yaml.v3"
 )
 
@@ -20,7 +20,7 @@ type RawFrontMatter struct {
 
 // FrontMatter defines the front matter after converted
 type FrontMatter struct {
-	metadata.StructWithMetadata
+	domain.StructWithMetadata
 	lock             sync.RWMutex
 	TaskDefaultSpeed *uint32
 	PredefinedTones  map[string]*tone.Data

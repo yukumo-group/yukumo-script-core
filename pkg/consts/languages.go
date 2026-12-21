@@ -1,4 +1,4 @@
-package languages
+package consts
 
 import (
 	"fmt"
@@ -27,4 +27,21 @@ func ToLanguage(
 		"language with code %d does not exists",
 		code,
 	)
+}
+
+// ToString converts language to string
+func (lang Language) ToString() (string, error) {
+	switch lang {
+	case Japanese:
+		return "Japanese", nil
+	case English:
+		return "English", nil
+	case Chinese:
+		return "Chinese", nil
+	default:
+		return "", fmt.Errorf(
+			"language %d does not exists",
+			lang,
+		)
+	}
 }

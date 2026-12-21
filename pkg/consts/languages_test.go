@@ -1,4 +1,4 @@
-package languages
+package consts
 
 import (
 	"testing"

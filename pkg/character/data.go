@@ -4,7 +4,7 @@ import (
 	"maps"
 
 	"github.com/yukumo-group/phontx/pkg/tone"
-	"github.com/yukumo-group/yukumo-script-core/pkg/metadata"
+	"github.com/yukumo-group/yukumo-script-core/pkg/domain"
 	"gopkg.in/yaml.v3"
 )
 
@@ -18,7 +18,7 @@ type RawData struct {
 
 // Data defines the converted data
 type Data struct {
-	metadata.StructWithMetadata
+	domain.StructWithMetadata
 	DefaultSpeed   *uint32
 	Tone           *tone.Data
 	CustomToneName *string
@@ -58,14 +58,16 @@ func RawCharacterFromYAML(
 
 // Convert converts raw data to real data
 func (raw *RawData) Convert() (*Data, error) {
-	convertedTone, err := raw.RawTone.FromRawToneToPhontx()
-	if err != nil {
-		return nil, err
-	}
 	result := &Data{
 		DefaultSpeed: raw.DefaultSpeed,
-		Tone:         convertedTone,
 		Metadata:     maps.Clone(raw.Metadata),
+	}
+	if raw.RawTone != nil {
+		convertedTone, err := raw.RawTone.FromRawToneToPhontx()
+		if err != nil {
+			return nil, err
+		}
+		result.Tone = convertedTone
 	}
 	result.BindMetadata(
 		raw.Metadata,

@@ -5,18 +5,19 @@ import (
 	"sync"
 
 	"github.com/yukumo-group/yukumo-script-core/pkg/domain"
+	"github.com/yukumo-group/yukumo-script-core/pkg/task/template"
 )
 
 // Workspace defines the workspace for tasks
 type Workspace struct {
 	lock  sync.RWMutex
-	tasks map[string]domain.Task
+	tasks map[string]template.Task
 }
 
 // NewWorkspace creates new workspace
 func NewWorkspace() *Workspace {
 	return &Workspace{
-		tasks: map[string]domain.Task{},
+		tasks: map[string]template.Task{},
 	}
 }
 
@@ -30,7 +31,7 @@ func (workspace *Workspace) taskExists(
 
 // addTask adds new task
 func (workspace *Workspace) addTask(
-	task domain.Task,
+	task template.Task,
 ) {
 	taskName := task.GetID()
 	workspace.tasks[taskName] = task
@@ -38,7 +39,7 @@ func (workspace *Workspace) addTask(
 
 // AddTask adds new task to the workspace
 func (workspace *Workspace) AddTask(
-	task domain.Task,
+	task template.Task,
 ) error {
 	workspace.lock.Lock()
 	defer workspace.lock.Unlock()

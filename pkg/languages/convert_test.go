@@ -93,6 +93,10 @@ func TestChineseConvertion(t *testing.T) {
 // TestNumbersConvertion tests the convertion for numbers
 func TestNumbersConvertion(t *testing.T) {
 	t.Parallel()
+	err := InitializeChineseConverter()
+	if err != nil {
+		t.Fatal(err)
+	}
 	converter := NewConverter(
 		false,
 	)

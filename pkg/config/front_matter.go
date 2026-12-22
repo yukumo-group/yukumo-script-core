@@ -305,3 +305,13 @@ func (frontMatter *FrontMatter) GetToneByIdentifier(
 		identifier,
 	)
 }
+
+// Copy copies front matter
+func (frontMatter *FrontMatter) Copy() *FrontMatter {
+	frontMatter.lock.RLock()
+	defer frontMatter.lock.RUnlock()
+	result := &FrontMatter{
+		TaskDefaultSpeed: frontMatter.TaskDefaultSpeed,
+	}
+	return result
+}

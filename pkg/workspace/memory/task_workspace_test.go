@@ -1,4 +1,4 @@
-package task
+package memory
 
 import (
 	"testing"
@@ -7,8 +7,8 @@ import (
 	"github.com/yukumo-group/yukumo-script-core/pkg/task/sample"
 )
 
-// TestTaskWorkspace tests the function related to workspace
-func TestTaskWorkspace(t *testing.T) {
+// TestTaskWorkspaceFunctions tests the function related to workspace
+func TestTaskWorkspaceFunctions(t *testing.T) {
 	t.Parallel()
 	testWorkspace := NewWorkspace()
 	testSampleTask := sample.NewTask(

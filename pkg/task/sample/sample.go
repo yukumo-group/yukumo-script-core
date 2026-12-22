@@ -1,7 +1,6 @@
 package sample
 
 import (
-	"context"
 	"sync"
 	"time"
 
@@ -9,10 +8,12 @@ import (
 	"github.com/yukumo-group/yukumo-script-core/pkg/config"
 	"github.com/yukumo-group/yukumo-script-core/pkg/consts"
 	"github.com/yukumo-group/yukumo-script-core/pkg/domain"
+	"github.com/yukumo-group/yukumo-script-core/pkg/generator"
 )
 
 // Task defines the sample task
 type Task struct {
+	domain.StructWithMetadata
 	lock       sync.RWMutex
 	ID         string
 	TaskName   string
@@ -67,13 +68,14 @@ func (task *Task) GetPreviewInfo() *domain.TaskPreviewInfo {
 func (task *Task) SetFrontMatter(
 	frontMatter *config.FrontMatter,
 ) {
+	task.lock.Lock()
+	defer task.lock.Unlock()
 	task.config = frontMatter
 }
 
 // Generate generates the audio
 func (task *Task) Generate(
-	ctx context.Context,
 	param *domain.SynthParam,
-) ([]byte, error) {
-	return nil, nil
+) *generator.TaskParam {
+	return nil
 }

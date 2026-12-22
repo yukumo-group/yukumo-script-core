@@ -6,14 +6,16 @@ import (
 	"github.com/yukumo-group/phontx/pkg/tone"
 )
 
-// SingleTaskParam defines the params for task
-type SingleTaskParam struct {
-	AqVersion  aqdata.AquesVersion
-	SynthParam *synth.Param
-	Tone       *tone.Data
+// SingleGenerationTaskParam defines the params for generation tasks
+type SingleGenerationTaskParam struct {
+	AqVersion    aqdata.AquesVersion
+	OriginalText string
+	SynthParam   *synth.Param
+	Tone         *tone.Data
+	Sequence     int
 }
 
-// TaskParam defines the final param for tasks
-type TaskParam struct {
-	Params []*SingleTaskParam
+// GenerationTaskParam defines the final param for generation tasks
+type GenerationTaskParam struct {
+	Params []*SingleGenerationTaskParam
 }

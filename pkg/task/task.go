@@ -17,5 +17,5 @@ type Template interface {
 	)
 	Generate(
 		param *domain.SynthParam,
-	) *generator.TaskParam
+	) *generator.GenerationTaskParam
 }

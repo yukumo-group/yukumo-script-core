@@ -18,3 +18,7 @@ type TaskWorkspace interface {
 	) (*domain.TaskPreviewInfo, error)
 	GetAllTaskPreviewInfos() []*domain.TaskPreviewInfo
 }
+
+// GenerationWorkspace defines the methods for a generation workspace
+type GenerationWorkspace interface {
+}

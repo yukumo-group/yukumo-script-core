@@ -9,6 +9,7 @@ import (
 type SynthParam struct {
 	LanguageSelected consts.Language
 	VersionUsed      aqdata.AquesVersion
+	Volume           uint32
 	// Defualt false
 	UseChineseHeteronym bool
 }

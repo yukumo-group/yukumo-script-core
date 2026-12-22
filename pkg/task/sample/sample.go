@@ -76,6 +76,6 @@ func (task *Task) SetFrontMatter(
 // Generate generates the audio
 func (task *Task) Generate(
 	param *domain.SynthParam,
-) *generator.TaskParam {
+) *generator.GenerationTaskParam {
 	return nil
 }

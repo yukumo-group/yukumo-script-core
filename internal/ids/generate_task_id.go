@@ -21,3 +21,13 @@ func GenerateTaskID(
 		taskCreateTime.UnixNano(),
 	)
 }
+
+// GenerateGenerationTaskID generates id for a generation task
+func GenerateGenerationTaskID() string {
+	id := uuid.NewString()
+	return fmt.Sprintf(
+		"Gen:%s-%d",
+		id,
+		time.Now().UnixNano(),
+	)
+}

@@ -1,7 +1,11 @@
 package domain
 
 import (
+	"bytes"
+	"errors"
 	"slices"
+
+	"github.com/asticode/go-astisub"
 )
 
 // Status defines the status for generation
@@ -25,6 +29,13 @@ type GeneratedData struct {
 	Err   error
 }
 
+// GeneratedSubtitle defines the substitute that is generated
+type GeneratedSubtitle struct {
+	State Status
+	Data  *astisub.Subtitles
+	Err   error
+}
+
 // NewGeneratedData creates an empty generated data
 func NewGeneratedData() *GeneratedData {
 	return &GeneratedData{
@@ -34,10 +45,19 @@ func NewGeneratedData() *GeneratedData {
 	}
 }
 
+// NewGeneratedSubtitle creates an empty subtitle
+func NewGeneratedSubtitle() *GeneratedSubtitle {
+	return &GeneratedSubtitle{
+		State: Added,
+		Data:  nil,
+		Err:   nil,
+	}
+}
+
 // GenerationTaskStatus defines the status for generation task.
 type GenerationTaskStatus struct {
 	TaskID         string
-	SubtitleResult *GeneratedData
+	SubtitleResult *GeneratedSubtitle
 	AudioResult    *GeneratedData
 }
 
@@ -47,7 +67,7 @@ func NewGenerationTaskStatus(
 ) *GenerationTaskStatus {
 	return &GenerationTaskStatus{
 		TaskID:         id,
-		SubtitleResult: NewGeneratedData(),
+		SubtitleResult: NewGeneratedSubtitle(),
 		AudioResult:    NewGeneratedData(),
 	}
 }
@@ -55,7 +75,7 @@ func NewGenerationTaskStatus(
 // StartGeneration marks the generation to start
 func (status *GenerationTaskStatus) StartGeneration() {
 	if status.SubtitleResult == nil {
-		status.SubtitleResult = NewGeneratedData()
+		status.SubtitleResult = NewGeneratedSubtitle()
 	}
 	status.SubtitleResult.State = Generating
 	if status.AudioResult == nil {
@@ -72,22 +92,18 @@ func (status *GenerationTaskStatus) FinishAudioGeneration(
 		status.AudioResult = NewGeneratedData()
 	}
 	status.AudioResult.State = Succeed
-	status.AudioResult.Data = slices.Clone(
-		data,
-	)
+	status.AudioResult.Data = data
 }
 
 // FinishSubtitleGeneration finishes subtitle generation
 func (status *GenerationTaskStatus) FinishSubtitleGeneration(
-	data []byte,
+	subtitle *astisub.Subtitles,
 ) {
 	if status.SubtitleResult == nil {
-		status.SubtitleResult = NewGeneratedData()
+		status.SubtitleResult = NewGeneratedSubtitle()
 	}
 	status.SubtitleResult.State = Succeed
-	status.SubtitleResult.Data = slices.Clone(
-		data,
-	)
+	status.SubtitleResult.Data = subtitle
 }
 
 // AudioGenerationError finishes audio generation and throws an error
@@ -106,8 +122,58 @@ func (status *GenerationTaskStatus) SubtitleGenerationError(
 	err error,
 ) {
 	if status.SubtitleResult == nil {
-		status.SubtitleResult = NewGeneratedData()
+		status.SubtitleResult = NewGeneratedSubtitle()
 	}
 	status.SubtitleResult.State = Failed
 	status.SubtitleResult.Err = err
+}
+
+// GetSubtitleGenerationStatus checks out what phase it is in generation of subtitles
+func (status *GenerationTaskStatus) GetSubtitleGenerationStatus() *Status {
+	if status.SubtitleResult == nil {
+		return nil
+	}
+	return &status.SubtitleResult.State
+}
+
+// GetAudioGenerationStatus checks out what phase it is in generation of audios
+func (status *GenerationTaskStatus) GetAudioGenerationStatus() *Status {
+	if status.AudioResult == nil {
+		return nil
+	}
+	return &status.AudioResult.State
+}
+
+// GetAudioGenerationResult gets result for audio generation
+func (status *GenerationTaskStatus) GetAudioGenerationResult() ([]byte, error) {
+	audioStatus := status.GetAudioGenerationStatus()
+	if audioStatus == nil || *audioStatus != Succeed {
+		return nil, errors.New(
+			"cannot get audio generation result in this stage",
+		)
+	}
+	return slices.Clone(
+		status.AudioResult.Data,
+	), nil
+}
+
+// GetSubtitleGenerationResult gets result for subtitle generation
+func (status *GenerationTaskStatus) GetSubtitleGenerationResult() ([]byte, error) {
+	audioStatus := status.GetAudioGenerationStatus()
+	if audioStatus == nil || *audioStatus != Succeed {
+		return nil, errors.New(
+			"cannot get subtitle generation result in this stage",
+		)
+	}
+	result := []byte{}
+	bytesBuffer := bytes.NewBuffer(
+		result,
+	)
+	err := status.SubtitleResult.Data.WriteToSRT(
+		bytesBuffer,
+	)
+	if err != nil {
+		return nil, err
+	}
+	return bytesBuffer.Bytes(), nil
 }

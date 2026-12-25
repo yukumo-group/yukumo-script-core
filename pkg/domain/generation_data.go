@@ -3,6 +3,7 @@ package domain
 import (
 	"bytes"
 	"errors"
+	"fmt"
 	"slices"
 
 	"github.com/asticode/go-astisub"
@@ -158,22 +159,66 @@ func (status *GenerationTaskStatus) GetAudioGenerationResult() ([]byte, error) {
 }
 
 // GetSubtitleGenerationResult gets result for subtitle generation
-func (status *GenerationTaskStatus) GetSubtitleGenerationResult() ([]byte, error) {
+func (status *GenerationTaskStatus) GetSubtitleGenerationResult(
+	subtityleType SubtitleType,
+) ([]byte, error) {
 	audioStatus := status.GetAudioGenerationStatus()
 	if audioStatus == nil || *audioStatus != Succeed {
 		return nil, errors.New(
 			"cannot get subtitle generation result in this stage",
 		)
 	}
+	subtitleData := status.SubtitleResult.Data
+	if subtitleData == nil {
+		return nil, errors.New(
+			"generated subtitle cannot be nil",
+		)
+	}
 	result := []byte{}
 	bytesBuffer := bytes.NewBuffer(
 		result,
 	)
-	err := status.SubtitleResult.Data.WriteToSRT(
-		bytesBuffer,
-	)
-	if err != nil {
-		return nil, err
+	switch subtityleType {
+	case SRT:
+		err := subtitleData.WriteToSRT(
+			bytesBuffer,
+		)
+		if err != nil {
+			return nil, err
+		}
+	case STL:
+		err := subtitleData.WriteToSTL(
+			bytesBuffer,
+		)
+		if err != nil {
+			return nil, err
+		}
+	case SSAASS:
+		err := subtitleData.WriteToSSA(
+			bytesBuffer,
+		)
+		if err != nil {
+			return nil, err
+		}
+	case WEBVTT:
+		err := subtitleData.WriteToWebVTT(
+			bytesBuffer,
+		)
+		if err != nil {
+			return nil, err
+		}
+	case TTML:
+		err := subtitleData.WriteToTTML(
+			bytesBuffer,
+		)
+		if err != nil {
+			return nil, err
+		}
+	default:
+		return nil, fmt.Errorf(
+			"subtityle type %s is not supported",
+			subtityleType,
+		)
 	}
 	return bytesBuffer.Bytes(), nil
 }

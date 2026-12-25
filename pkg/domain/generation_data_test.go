@@ -6,6 +6,7 @@ import (
 	"testing"
 
 	"github.com/asticode/go-astisub"
+	"github.com/yukumo-group/yukumo-script-core/internal/bts"
 	"github.com/yukumo-group/yukumo-script-core/internal/ids"
 )
 
@@ -95,6 +96,42 @@ func TestStatusSetting(t *testing.T) {
 			"expected the generation status to be %d, got %d",
 			Succeed,
 			*subtitleGenerationStatus,
+		)
+	}
+	audioResult, err := newData.GetAudioGenerationResult()
+	if err != nil {
+		t.Fatal(err)
+	}
+	isFetchedResultSame := bts.BytesSame(
+		audioResult,
+		testDataBytes,
+	)
+	if !isFetchedResultSame {
+		t.Fatal(
+			"the fetched result is not the same as the data read from test file",
+		)
+	}
+	fetchedResult, err := newData.GetSubtitleGenerationResult(
+		TTML,
+	)
+	if err != nil {
+		t.Fatal(err)
+	}
+	fechedSubtitle, err := astisub.ReadFromTTML(
+		bytes.NewBuffer(
+			fetchedResult,
+		),
+	)
+	if err != nil {
+		t.Fatal(err)
+	}
+	dur1 := subtitleData.Duration()
+	dur2 := fechedSubtitle.Duration()
+	if dur1 != dur2 {
+		t.Fatalf(
+			"the datas are not the same, as the duration for original data is %d, after is %d",
+			dur1.Microseconds(),
+			dur2.Microseconds(),
 		)
 	}
 }

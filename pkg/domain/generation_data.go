@@ -23,6 +23,22 @@ const (
 	Failed
 )
 
+// ToString converts status to string
+func (s Status) ToString() string {
+	switch s {
+	case Added:
+		return "added"
+	case Generating:
+		return "generating"
+	case Succeed:
+		return "succeed"
+	case Failed:
+		return "failed"
+	default:
+		return "Undefined"
+	}
+}
+
 // GeneratedData defines the data that is generated
 type GeneratedData struct {
 	State Status

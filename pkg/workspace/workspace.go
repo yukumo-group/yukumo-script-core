@@ -38,4 +38,19 @@ type GenerationWorkspace interface {
 	StartGeneration(
 		taskID string,
 	) error
+	GetGeneratedAudio(
+		taskID string,
+	) ([]byte, error)
+	GetGeneratedSubtitle(
+		taskID string,
+		subtitleType domain.SubtitleType,
+	) ([]byte, error)
+	SubmitErrorForAudioGeneration(
+		taskID string,
+		errorForSubmission error,
+	) error
+	SubmitErrorForSubtitleGeneration(
+		taskID string,
+		errorForSubmission error,
+	) error
 }

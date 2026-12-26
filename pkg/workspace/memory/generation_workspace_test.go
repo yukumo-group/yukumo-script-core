@@ -3,6 +3,7 @@ package memory
 import (
 	"testing"
 
+	"github.com/yukumo-group/yukumo-script-core/internal/ids"
 	"github.com/yukumo-group/yukumo-script-core/pkg/workspace"
 )
 
@@ -21,4 +22,22 @@ func TestImplement(t *testing.T) {
 // TestGenerationTaskCRUD tests CRUD for generation tasks
 func TestGenerationTaskCRUD(t *testing.T) {
 	t.Parallel()
+	// prepare datas
+	id1 := ids.GenerateGenerationTaskID()
+	testWorkspace := NewGenerationWorkspace()
+	err := testWorkspace.AddTask(
+		id1,
+	)
+	if err != nil {
+		t.Fatal(err)
+	}
+	taskExists := testWorkspace.generationTaskExists(
+		id1,
+	)
+	if !taskExists {
+		t.Fatalf(
+			"expected task with id %s to exist",
+			id1,
+		)
+	}
 }

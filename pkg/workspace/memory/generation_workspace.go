@@ -1,6 +1,7 @@
 package memory
 
 import (
+	"errors"
 	"fmt"
 	"sync"
 
@@ -43,6 +44,42 @@ func (workspace *GenerationWorkspace) getTask(
 	return workspace.Tasks[taskID]
 }
 
+// validateTaskExists validates whether a task exists
+func (workspace *GenerationWorkspace) validateTaskExists(
+	taskID string,
+) error {
+	taskExists := workspace.generationTaskExists(
+		taskID,
+	)
+	if taskExists {
+		return fmt.Errorf(
+			"task id %s already exists",
+			taskID,
+		)
+	}
+	return nil
+}
+
+// validateResultFetching checks whether the generation is in success status
+func (workspace *GenerationWorkspace) validateResultFetching(
+	taskID string,
+) error {
+	status := workspace.Tasks[taskID].GetAudioGenerationStatus()
+	if status == nil {
+		return errors.New(
+			"the status cannot be nil",
+		)
+	}
+	if *status != domain.Succeed {
+		return fmt.Errorf(
+			"the generation status is %s, which supposed to be %s",
+			(*status).ToString(),
+			domain.Succeed.ToString(),
+		)
+	}
+	return nil
+}
+
 // GenerationTaskExists checks if one generation task exists
 func (workspace *GenerationWorkspace) GenerationTaskExists(
 	taskID string,
@@ -61,14 +98,11 @@ func (workspace *GenerationWorkspace) AddTask(
 ) error {
 	workspace.lock.Lock()
 	defer workspace.lock.Unlock()
-	taskExists := workspace.generationTaskExists(
+	err := workspace.validateTaskExists(
 		taskID,
 	)
-	if taskExists {
-		return fmt.Errorf(
-			"task id %s already exists",
-			taskID,
-		)
+	if err != nil {
+		return err
 	}
 	workspace.addTask(taskID)
 	return nil
@@ -80,14 +114,11 @@ func (workspace *GenerationWorkspace) GetTaskStatus(
 ) (*domain.DisplayGenerationTaskStatus, error) {
 	workspace.lock.RLock()
 	defer workspace.lock.RUnlock()
-	isTaskExists := workspace.generationTaskExists(
+	err := workspace.validateTaskExists(
 		taskID,
 	)
-	if !isTaskExists {
-		return nil, fmt.Errorf(
-			"task with id %s does not exists",
-			taskID,
-		)
+	if err != nil {
+		return nil, err
 	}
 	taskData := workspace.getTask(
 		taskID,
@@ -117,14 +148,11 @@ func (workspace *GenerationWorkspace) StartGeneration(
 ) error {
 	workspace.lock.Lock()
 	defer workspace.lock.Unlock()
-	taskExists := workspace.generationTaskExists(
+	err := workspace.validateTaskExists(
 		taskID,
 	)
-	if !taskExists {
-		return fmt.Errorf(
-			"task with id %s does not exists",
-			taskID,
-		)
+	if err != nil {
+		return err
 	}
 	workspace.Tasks[taskID].StartGeneration()
 	return nil
@@ -137,14 +165,11 @@ func (workspace *GenerationWorkspace) SubmitAudioGenerationResult(
 ) error {
 	workspace.lock.Lock()
 	defer workspace.lock.Unlock()
-	taskExists := workspace.generationTaskExists(
+	err := workspace.validateTaskExists(
 		taskID,
 	)
-	if !taskExists {
-		return fmt.Errorf(
-			"task with id %s does not exist",
-			taskID,
-		)
+	if err != nil {
+		return err
 	}
 	workspace.Tasks[taskID].FinishAudioGeneration(
 		data,
@@ -159,17 +184,99 @@ func (workspace *GenerationWorkspace) SubmitSubtitleGenerationResult(
 ) error {
 	workspace.lock.Lock()
 	defer workspace.lock.Unlock()
-	generationTaskExists := workspace.generationTaskExists(
+	err := workspace.validateTaskExists(
 		taskID,
 	)
-	if !generationTaskExists {
-		return fmt.Errorf(
-			"task with id %s does not exists",
-			taskID,
-		)
+	if err != nil {
+		return err
 	}
 	workspace.Tasks[taskID].FinishSubtitleGeneration(
 		data,
+	)
+	return nil
+}
+
+// GetGeneratedAudio gets the audio data for generation
+func (workspace *GenerationWorkspace) GetGeneratedAudio(
+	taskID string,
+) ([]byte, error) {
+	workspace.lock.RLock()
+	defer workspace.lock.RUnlock()
+	err := workspace.validateTaskExists(
+		taskID,
+	)
+	if err != nil {
+		return nil, err
+	}
+	err = workspace.validateResultFetching(
+		taskID,
+	)
+	if err != nil {
+		return nil, err
+	}
+	result, err := workspace.Tasks[taskID].GetAudioGenerationResult()
+	return result, err
+}
+
+// GetGeneratedSubtitle gets the generates subtitle
+func (workspace *GenerationWorkspace) GetGeneratedSubtitle(
+	taskID string,
+	subtitleType domain.SubtitleType,
+) ([]byte, error) {
+	workspace.lock.RLock()
+	defer workspace.lock.RUnlock()
+	err := workspace.validateTaskExists(
+		taskID,
+	)
+	if err != nil {
+		return nil, err
+	}
+	err = workspace.validateResultFetching(
+		taskID,
+	)
+	if err != nil {
+		return nil, err
+	}
+	result, err := workspace.Tasks[taskID].GetSubtitleGenerationResult(
+		subtitleType,
+	)
+	return result, err
+}
+
+// SubmitErrorForAudioGeneration submits error for audio generation
+func (workspace *GenerationWorkspace) SubmitErrorForAudioGeneration(
+	taskID string,
+	errorForSubmission error,
+) error {
+	workspace.lock.Lock()
+	defer workspace.lock.Unlock()
+	err := workspace.validateTaskExists(
+		taskID,
+	)
+	if err != nil {
+		return err
+	}
+	workspace.Tasks[taskID].SubtitleGenerationError(
+		errorForSubmission,
+	)
+	return nil
+}
+
+// SubmitErrorForSubtitleGeneration submits error for subtitle generation
+func (workspace *GenerationWorkspace) SubmitErrorForSubtitleGeneration(
+	taskID string,
+	errorForSubmission error,
+) error {
+	workspace.lock.Lock()
+	defer workspace.lock.Unlock()
+	err := workspace.validateTaskExists(
+		taskID,
+	)
+	if err != nil {
+		return err
+	}
+	workspace.Tasks[taskID].SubtitleGenerationError(
+		errorForSubmission,
 	)
 	return nil
 }

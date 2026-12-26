@@ -21,4 +21,21 @@ type TaskWorkspace interface {
 
 // GenerationWorkspace defines the methods for a generation workspace
 type GenerationWorkspace interface {
+	AddTask(
+		taskID string,
+	) error
+	GetTaskStatus(
+		taskID string,
+	) (*domain.DisplayGenerationTaskStatus, error)
+	GenerationTaskExists(
+		taskID string,
+	) bool
+	GetAllTaskStatus() (map[string]*domain.DisplayGenerationTaskStatus, error)
+	SubmitAudioGenerationResult(
+		taskID string,
+		data []byte,
+	) error
+	StartGeneration(
+		taskID string,
+	) error
 }

@@ -7,7 +7,6 @@ import (
 
 	"github.com/asticode/go-astisub"
 	"github.com/yukumo-group/yukumo-script-core/internal/bts"
-	"github.com/yukumo-group/yukumo-script-core/internal/ids"
 )
 
 // TestStatusSetting tests the setting for status
@@ -15,10 +14,7 @@ func TestStatusSetting(t *testing.T) {
 	t.Parallel()
 	const testdataPath string = "./testdata/114514.wav"
 	const testSubtitlePath string = "./testdata/example-in-breaklines.ttml"
-	id := ids.GenerateGenerationTaskID()
-	newData := NewGenerationTaskStatus(
-		id,
-	)
+	newData := NewGenerationTaskStatus()
 	fetchedStatus := newData.GetAudioGenerationStatus()
 	if fetchedStatus == nil {
 		t.Fatal(

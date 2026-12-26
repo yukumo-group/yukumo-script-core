@@ -57,17 +57,13 @@ func NewGeneratedSubtitle() *GeneratedSubtitle {
 
 // GenerationTaskStatus defines the status for generation task.
 type GenerationTaskStatus struct {
-	TaskID         string
 	SubtitleResult *GeneratedSubtitle
 	AudioResult    *GeneratedData
 }
 
 // NewGenerationTaskStatus creates new task status for generation
-func NewGenerationTaskStatus(
-	id string,
-) *GenerationTaskStatus {
+func NewGenerationTaskStatus() *GenerationTaskStatus {
 	return &GenerationTaskStatus{
-		TaskID:         id,
 		SubtitleResult: NewGeneratedSubtitle(),
 		AudioResult:    NewGeneratedData(),
 	}
@@ -221,4 +217,30 @@ func (status *GenerationTaskStatus) GetSubtitleGenerationResult(
 		)
 	}
 	return bytesBuffer.Bytes(), nil
+}
+
+// DisplayGenerationTaskStatus defines the display generation task status
+type DisplayGenerationTaskStatus struct {
+	Audio    Status
+	Subtitle Status
+}
+
+// DisplayStatus displays the current status for the generation task
+func (status *GenerationTaskStatus) DisplayStatus() (*DisplayGenerationTaskStatus, error) {
+	audioStatus := status.GetAudioGenerationStatus()
+	if audioStatus == nil {
+		return nil, errors.New(
+			"the audio generation status is not successfully fetched",
+		)
+	}
+	subtitleStatus := status.GetSubtitleGenerationStatus()
+	if subtitleStatus == nil {
+		return nil, errors.New(
+			"the subtitle generation status is not successfully fetched",
+		)
+	}
+	return &DisplayGenerationTaskStatus{
+		Audio:    *audioStatus,
+		Subtitle: *subtitleStatus,
+	}, nil
 }
